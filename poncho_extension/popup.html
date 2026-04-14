@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8">
+<style>
+  body { width: 220px; padding: 16px; font-family: -apple-system, sans-serif; background: #0F0E0C; color: #fff; }
+  .title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .sub   { font-size: 11px; opacity: .5; margin-bottom: 16px; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+  .stat  { background: rgba(255,255,255,.08); border-radius: 8px; padding: 10px; }
+  .stat-n { font-size: 22px; font-weight: 800; line-height: 1; }
+  .stat-l { font-size: 10px; opacity: .5; margin-top: 2px; }
+  .orange { color: #FF8A50; } .blue { color: #6DB3FF; } .green { color: #6FDB9A; }
+  .btn { display: block; width: 100%; padding: 10px; border-radius: 8px; border: none;
+    background: #D4521A; color: #fff; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit; transition: background .15s; }
+  .btn:hover { background: #bf4515; }
+</style>
+</head>
+<body>
+<div class="title">Poncho Job Hunter</div>
+<div class="sub">Alfonso Ramírez · Aguascalientes</div>
+<div class="stats">
+  <div class="stat"><div class="stat-n" id="sT">0</div><div class="stat-l">Guardadas</div></div>
+  <div class="stat"><div class="stat-n orange" id="sS">0</div><div class="stat-l">Sin aplicar</div></div>
+  <div class="stat"><div class="stat-n blue" id="sA">0</div><div class="stat-l">Aplicadas</div></div>
+  <div class="stat"><div class="stat-n green" id="sE">0</div><div class="stat-l">Entrevistas</div></div>
+</div>
+<button class="btn" id="openPanel">Abrir panel completo ↗</button>
+<script src="popup.js"></script>
+</body>
+</html>

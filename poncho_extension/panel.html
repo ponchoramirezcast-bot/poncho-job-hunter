@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poncho Job Hunter</title>
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-noise"></div>
+  <div class="hero-glow hero-glow-1"></div>
+  <div class="hero-glow hero-glow-2"></div>
+  <div class="hero-glow hero-glow-3"></div>
+  <div class="hero-inner">
+    <div class="hero-left">
+      <div class="avatar-wrap">
+        <img src="1000060306.jpg" class="avatar-img" alt="Alfonso" onerror="this.style.display='none';document.querySelector('.avatar-fallback').style.display='flex'">
+        <div class="avatar-fallback">AR</div>
+        <div class="avatar-ring"></div>
+      </div>
+      <div class="hero-text">
+        <div class="hero-label">Bienvenido de vuelta</div>
+        <div class="hero-name">Alfonso Ramírez</div>
+        <div class="hero-location">
+          <span class="loc-dot"></span>
+          Aguascalientes, MX · Ing. Industrial
+        </div>
+      </div>
+    </div>
+    <div class="hero-right">
+      <span class="key-badge key-off" id="keyIndicator">Configurar IA</span>
+      <button class="hbtn hbtn-save" id="btnGuardar"><span class="hbtn-icon">↓</span>Guardar</button>
+      <button class="hbtn hbtn-csv" id="btnCSV"><span class="hbtn-icon">↗</span>CSV</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-pill"><div class="stat-num" id="sT">0</div><div class="stat-lbl">Total</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill"><div class="stat-num orange" id="sS">0</div><div class="stat-lbl">Sin aplicar</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill"><div class="stat-num blue" id="sA">0</div><div class="stat-lbl">Aplicadas</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill"><div class="stat-num green" id="sE">0</div><div class="stat-lbl">Entrevistas</div></div>
+    <div class="stat-divider"></div>
+    <div class="stat-pill"><div class="stat-num purple" id="sR">0</div><div class="stat-lbl">Rechazadas</div></div>
+  </div>
+</header>
+
+<div class="section">
+  <div class="section-title"><span class="section-dot"></span>Portales de búsqueda</div>
+  <div class="portales" id="portalesGrid"></div>
+</div>
+
+<div class="section">
+  <div class="section-title"><span class="section-dot" style="background:#6C63FF"></span>Agregar vacante</div>
+  <div class="add-card">
+    <div class="add-fields">
+      <input class="add-inp" id="inT" placeholder="Título del puesto"/>
+      <input class="add-inp" id="inE" placeholder="Empresa"/>
+      <input class="add-inp" id="inL" placeholder="Link de la vacante"/>
+      <select class="add-sel" id="inF">
+        <option>OCC</option><option>Indeed</option><option>Computrabajo</option><option>LinkedIn</option><option>Otro</option>
+      </select>
+      <button class="add-btn" id="btnAgregar">+ Agregar</button>
+    </div>
+  </div>
+</div>
+
+<div class="fbar">
+  <div class="chips-group">
+    <span class="chip active" data-filter="todas">Todas</span>
+    <span class="chip chip-orange" data-filter="sin_aplicar" data-color="orange">Sin aplicar</span>
+    <span class="chip chip-blue" data-filter="aplicado" data-color="blue">Aplicado</span>
+    <span class="chip chip-green" data-filter="entrevista" data-color="green">Entrevista</span>
+  </div>
+  <div class="fbar-sep"></div>
+  <div class="chips-group">
+    <span class="chip chip-src" data-fuente="OCC" style="--sc:#185FA5">OCC</span>
+    <span class="chip chip-src" data-fuente="Indeed" style="--sc:#C07A10">Indeed</span>
+    <span class="chip chip-src" data-fuente="Computrabajo" style="--sc:#B84010">Computrabajo</span>
+    <span class="chip chip-src" data-fuente="LinkedIn" style="--sc:#0077B5">LinkedIn</span>
+  </div>
+  <input class="srch" type="text" placeholder="🔍  Buscar vacante…" id="inputBuscar">
+</div>
+
+<section class="jobs-sec">
+  <div class="jobs-meta" id="jMeta">0 vacantes</div>
+  <div class="jobs-grid" id="jGrid"></div>
+  <div class="empty" id="emptyMsg">
+    <div class="empty-icon">🎯</div>
+    <div class="empty-title">¡A cazar vacantes, Poncho!</div>
+    <div class="empty-sub">Presiona <strong>📌 Guardar en Poncho</strong> en OCC o Indeed<br>y aparecerán aquí al instante.</div>
+  </div>
+</section>
+
+<footer>
+  <span>Poncho Job Hunter v4.0</span>
+  <span class="footer-dot">·</span>
+  <span>Alfonso Ramírez Castañeda</span>
+  <span class="footer-dot">·</span>
+  <span>Aguascalientes, MX</span>
+</footer>
+
+<!-- MODAL: Pegar descripción de vacante -->
+<div class="modal-overlay" id="modalDesc">
+  <div class="modal">
+    <div class="modal-title">📋 Descripción de la vacante</div>
+    <div class="modal-sub" id="modalDescTitulo"></div>
+    <p class="modal-hint">Copia y pega el texto completo de la vacante desde OCC o Indeed para que la IA pueda analizarla contra tu perfil.</p>
+    <textarea class="modal-textarea" id="inputDesc" placeholder="Pega aquí la descripción completa del puesto…"></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-sec" id="btnDescCancelar">Cancelar</button>
+      <button class="modal-btn modal-btn-pri" id="btnDescAnalizar">🔍 Analizar ahora</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Configurar API Key -->
+<div class="modal-overlay" id="modalKey">
+  <div class="modal">
+    <div class="modal-title">🤖 Configurar IA</div>
+    <p class="modal-hint">Usa <strong>Groq</strong> — 100% gratis, sin tarjeta, sin límite práctico.<br><br>
+    Obtén tu key en <strong>console.groq.com</strong> → API Keys → Create API Key.<br>
+    Crea cuenta con Google en 30 segundos. La key empieza con <strong>gsk_...</strong></p>
+    <input class="modal-input" id="inputKey" type="password" placeholder="gsk_..." autocomplete="off"/>
+    <div class="modal-actions">
+      <button class="modal-btn modal-btn-sec" id="btnKeyCancelar">Cancelar</button>
+      <button class="modal-btn modal-btn-pri" id="btnKeyGuardar">Guardar y activar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="panel.js"></script>
+</body>
+</html>

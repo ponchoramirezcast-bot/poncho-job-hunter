@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poncho Job Hunter · 15 Mar 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:         #F6F5F0;
+    --surface:    #FFFFFF;
+    --border:     #E2E0D8;
+    --text:       #1A1916;
+    --muted:      #7A7870;
+    --accent:     #185FA5;
+    --accent-bg:  #E6F1FB;
+    --green:      #3B6D11;
+    --green-bg:   #EAF3DE;
+    --amber:      #854F0B;
+    --amber-bg:   #FAEEDA;
+    --red:        #A32D2D;
+    --red-bg:     #FCEBEB;
+    --radius:     10px;
+    --radius-lg:  14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.6; }
+
+  /* ── TOPBAR ── */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 100; }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 32px; height: 32px; background: var(--text); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-icon svg { fill: white; }
+  .logo-title { font-weight: 600; font-size: 15px; letter-spacing: -0.3px; }
+  .logo-sub { font-size: 11px; color: var(--muted); margin-top: 1px; font-family: 'DM Mono', monospace; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .btn { padding: 7px 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; color: var(--text); transition: background .15s; }
+  .btn:hover { background: var(--bg); }
+  .btn-primary { background: var(--text); color: white; border-color: var(--text); }
+  .btn-primary:hover { background: #333; }
+  .btn-linkedin { background: #0077B5; color: white; border-color: #0077B5; }
+  .btn-linkedin:hover { background: #005f8e; }
+
+  /* ── STATS ── */
+  .stats-bar { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px; padding: 20px 28px; }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
+  .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+  .stat-value { font-size: 28px; font-weight: 600; letter-spacing: -1px; line-height: 1; }
+  .stat-value.green { color: var(--green); }
+  .stat-value.amber { color: var(--amber); }
+  .stat-value.blue  { color: var(--accent); }
+  .stat-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* ── FILTERS ── */
+  .filter-bar { padding: 0 28px 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .filter-chip { padding: 5px 13px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); font-size: 12px; cursor: pointer; color: var(--muted); transition: all .15s; user-select: none; }
+  .filter-chip:hover { border-color: #aaa; color: var(--text); }
+  .filter-chip.active { background: var(--text); color: white; border-color: var(--text); }
+  .filter-sep { width: 1px; height: 22px; background: var(--border); margin: 0 4px; }
+  .search-box { margin-left: auto; padding: 5px 12px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); font-family: 'DM Sans', sans-serif; font-size: 13px; width: 200px; outline: none; }
+  .search-box:focus { border-color: var(--accent); }
+
+  /* ── JOB LIST ── */
+  .job-section { padding: 0 28px 32px; }
+  .section-meta { font-size: 11px; color: var(--muted); margin-bottom: 14px; font-family: 'DM Mono', monospace; }
+  .job-grid { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ── JOB CARD ── */
+  .job-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; display: flex; gap: 16px; align-items: flex-start; transition: box-shadow .15s; cursor: pointer; }
+  .job-card:hover { box-shadow: 0 2px 12px rgba(0,0,0,.06); border-color: #ccc; }
+  .job-card.oculta { display: none; }
+  .score-badge { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; font-family: 'DM Mono', monospace; }
+  .job-body { flex: 1; min-width: 0; }
+  .job-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+  .job-company { font-size: 13px; color: var(--muted); }
+  .job-tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 3px 8px; border-radius: 5px; border: 1px solid var(--border); color: var(--muted); white-space: nowrap; }
+  .tag.source { border: none; font-weight: 500; }
+  .job-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.5; display: none; }
+  .job-card.expanded .job-desc { display: block; }
+  .job-actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; flex-shrink: 0; }
+  .estado-select { font-size: 11px; padding: 5px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-family: 'DM Sans', sans-serif; max-width: 130px; }
+  .btn-ver { font-size: 11px; padding: 5px 12px; border-radius: var(--radius); border: 1px solid #85B7EB; background: var(--accent-bg); color: var(--accent); cursor: pointer; text-decoration: none; display: inline-block; white-space: nowrap; }
+  .btn-ver:hover { background: #d0e5f8; }
+  .nota-input { font-size: 11px; padding: 4px 8px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); width: 130px; font-family: 'DM Sans', sans-serif; color: var(--text); }
+  .nota-input:focus { outline: none; border-color: var(--accent); }
+
+  /* ── EMPTY ── */
+  .empty { text-align: center; padding: 48px; color: var(--muted); }
+  .empty-icon { font-size: 32px; margin-bottom: 12px; }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; padding: 20px; font-size: 11px; color: var(--muted); border-top: 1px solid var(--border); font-family: 'DM Mono', monospace; }
+
+  /* ── TOAST ── */
+  .toast { position: fixed; bottom: 24px; right: 24px; background: var(--text); color: white; padding: 10px 18px; border-radius: var(--radius); font-size: 13px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 999; }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 640px) {
+    .stats-bar { grid-template-columns: repeat(2, 1fr); }
+    .topbar { padding: 12px 16px; }
+    .stats-bar, .filter-bar, .job-section { padding-left: 16px; padding-right: 16px; }
+    .search-box { width: 140px; }
+    .btn-linkedin span { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg width="16" height="16" viewBox="0 0 16 16"><path d="M8 1a6 6 0 100 12A6 6 0 008 1zm0 1.5a4.5 4.5 0 110 9 4.5 4.5 0 010-9zM6 7.5h4v1H6v-1zm0-2h4v1H6v-1z"/></svg>
+    </div>
+    <div>
+      <div class="logo-title">Poncho Job Hunter</div>
+      <div class="logo-sub">Generado: 15 de March de 2026, 00:57</div>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <a href="https://www.linkedin.com/jobs/search/?keywords=supervisor%20logistica%20almacen&location=Aguascalientes%2C%20Mexico&f_TPR=r86400" target="_blank" class="btn btn-linkedin">
+      <span>Buscar en LinkedIn ↗</span>
+    </a>
+    <button class="btn" onclick="exportarCSV()">Exportar CSV</button>
+    <button class="btn btn-primary" onclick="guardarEstados()">Guardar</button>
+  </div>
+</header>
+
+<!-- STATS -->
+<div class="stats-bar" id="statsBar">
+  <div class="stat">
+    <div class="stat-label">Total vacantes</div>
+    <div class="stat-value" id="statTotal">10</div>
+    <div class="stat-sub">en Aguascalientes</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Alta compatibilidad</div>
+    <div class="stat-value green" id="statAltas">7</div>
+    <div class="stat-sub">score ≥ 70%</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">Aplicaciones</div>
+    <div class="stat-value blue" id="statAplicadas">0</div>
+    <div class="stat-sub">enviadas</div>
+  </div>
+  <div class="stat">
+    <div class="stat-label">En seguimiento</div>
+    <div class="stat-value amber" id="statSeguimiento">0</div>
+    <div class="stat-sub">entrevista / proceso</div>
+  </div>
+</div>
+
+<!-- FILTERS -->
+<div class="filter-bar">
+  <span class="filter-chip active" onclick="filtrar(this, 'todas')">Todas (10)</span>
+  <span class="filter-chip" onclick="filtrar(this, 'alta')">Alta (7)</span>
+  <span class="filter-chip" onclick="filtrar(this, 'media')">Media (3)</span>
+  <span class="filter-sep"></span>
+  <span class="filter-chip" onclick="filtrar(this, 'sin_aplicar')">Sin aplicar</span>
+  <span class="filter-chip" onclick="filtrar(this, 'aplicado')">Aplicado</span>
+  <span class="filter-chip" onclick="filtrar(this, 'entrevista')">Entrevista</span>
+  <span class="filter-sep"></span>
+  <span class="filter-chip" onclick="filtrarFuente(this, 'OCC Mundial')">OCC</span>
+  <span class="filter-chip" onclick="filtrarFuente(this, 'Indeed México')">Indeed</span>
+  <span class="filter-chip" onclick="filtrarFuente(this, 'Computrabajo')">Computrabajo</span>
+  <input class="search-box" id="searchBox" type="text" placeholder="Buscar vacante…" oninput="buscar(this.value)">
+</div>
+
+<!-- JOB LIST -->
+<section class="job-section">
+  <div class="section-meta" id="secMeta">10 vacantes · ordenadas por compatibilidad</div>
+  <div class="job-grid" id="jobGrid">
+    <!-- JS renderiza aquí -->
+  </div>
+  <div class="empty" id="emptyMsg" style="display:none">
+    <div class="empty-icon">🔍</div>
+    <div>Sin vacantes con ese filtro.</div>
+  </div>
+</section>
+
+<footer>Poncho Job Hunter v2.0 · Alfonso Ramírez Castañeda · Aguascalientes, MX</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const VACANTES = [{"titulo": "Supervisor de Almacén y Logística", "empresa": "Nissan Mexicana S.A. de C.V.", "link": "https://www.occ.com.mx/empleo/oferta/supervisor-almacen-aguascalientes/", "fecha": "14/03/2026", "fuente": "OCC Mundial", "color": "#185FA5", "score": 95, "desc": "Empresa transnacional requiere Supervisor de Almacén con experiencia en administración de inventarios, control de materiales y liderazgo de equipos. Indispensable: Ingeniería Industrial o afín, 5+ años en manufactura automotriz.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Jefe de Logística y Distribución", "empresa": "Grupo Industrial AGS", "link": "https://mx.indeed.com/jobs/jefe-logistica", "fecha": "14/03/2026", "fuente": "Indeed México", "color": "#854F0B", "score": 90, "desc": "Responsable de la coordinación de CEDIS, gestión de inventarios y abastecimiento de líneas. Experiencia con indicadores de desempeño (KPIs), Lean Manufacturing y 5S. Inglés técnico deseable.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Supervisor de Manufactura – Trim & Chassis", "empresa": "Honda de México", "link": "https://www.computrabajo.com.mx/empleo/supervisor-manufactura", "fecha": "13/03/2026", "fuente": "Computrabajo", "color": "#3B6D11", "score": 88, "desc": "Supervisión de personal en área de Trim y Chassis, control de Downtime y DPHU, administración de subensambles. Buscamos perfil con experiencia en planta automotriz y liderazgo comprobable.", "estado": "aplicado", "notas": "Enviado CV el 13/03"}, {"titulo": "Coordinador de Control de Inventarios", "empresa": "Bosch Aguascalientes", "link": "https://www.occ.com.mx/empleo/oferta/coordinador-inventarios", "fecha": "12/03/2026", "fuente": "OCC Mundial", "color": "#185FA5", "score": 82, "desc": "Gestión y control de inventarios de materiales productivos, conciliación con Finanzas, coordinación de inventarios fiscales anuales. Excel avanzado indispensable. Empresa: Tier 1 automotriz.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Supervisor de Supply Chain", "empresa": "Continental Automotive", "link": "https://www.computrabajo.com.mx/empleo/supply-chain", "fecha": "12/03/2026", "fuente": "Computrabajo", "color": "#3B6D11", "score": 78, "desc": "Supervisión de cadena de suministro, planeación de abastecimiento, control de KPIs logísticos. Ingeniería Industrial, experiencia en industria automotriz. Inglés funcional requerido.", "estado": "entrevista", "notas": "Entrevista el 18/03 10am"}, {"titulo": "Coordinador de Almacén – Recibo y Embarques", "empresa": "Vitro Packaging", "link": "https://www.occ.com.mx/empleo/oferta/almacen-recibo", "fecha": "11/03/2026", "fuente": "OCC Mundial", "color": "#185FA5", "score": 74, "desc": "Control de recibo de materiales, coordinación de embarques, gestión de personal de almacén. Deseable experiencia con SAP/ERP. Horario: Lunes a Viernes + 1 sábado al mes.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Jefe de Producción y Materiales", "empresa": "Industrias Bachoco", "link": "https://mx.indeed.com/jobs/jefe-produccion", "fecha": "11/03/2026", "fuente": "Indeed México", "color": "#854F0B", "score": 65, "desc": "Coordinar producción y abastecimiento de materiales, control de inventarios de producto terminado, gestión de personal operativo. Ingeniería Industrial o Administración.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Analista de Procesos Logísticos", "empresa": "Pepsico México", "link": "https://www.computrabajo.com.mx/empleo/analista-logistica", "fecha": "10/03/2026", "fuente": "Computrabajo", "color": "#3B6D11", "score": 58, "desc": "Análisis y mejora de procesos en cadena de distribución, manejo de KPIs logísticos, elaboración de reportes para dirección. Excel avanzado y Power BI deseable.", "estado": "descartado", "notas": "Sueldo muy bajo"}, {"titulo": "Supervisor de Operaciones – CEDIS", "empresa": "Heineken México", "link": "https://www.occ.com.mx/empleo/oferta/supervisor-cedis", "fecha": "10/03/2026", "fuente": "OCC Mundial", "color": "#185FA5", "score": 72, "desc": "Supervisión de operaciones en centro de distribución, control de inventarios de producto terminado, gestión de rutas de distribución y personal operativo. Experiencia en CEDIS requerida.", "estado": "sin_aplicar", "notas": ""}, {"titulo": "Ingeniero de Manufactura Sr", "empresa": "Flex Aguascalientes", "link": "https://mx.indeed.com/jobs/ingeniero-manufactura", "fecha": "09/03/2026", "fuente": "Indeed México", "color": "#854F0B", "score": 60, "desc": "Implementación de proyectos de mejora continua, análisis de procesos de manufactura, aplicación de herramientas Lean y Six Sigma. Ingeniería Industrial con experiencia en planta.", "estado": "sin_aplicar", "notas": ""}];
+
+// Cargar estados guardados
+const SAVED = JSON.parse(localStorage.getItem('poncho_estados') || '{}');
+VACANTES.forEach(v => {
+  const key = v.titulo + v.empresa;
+  if (SAVED[key]) { v.estado = SAVED[key].estado; v.notas = SAVED[key].notas || ''; }
+});
+
+let filtroActivo = 'todas';
+let fuenteActiva = null;
+let busquedaActiva = '';
+
+function render() {
+  const grid = document.getElementById('jobGrid');
+  grid.innerHTML = '';
+  let visibles = 0;
+
+  VACANTES.forEach((v, i) => {
+    const match = v.score >= 70 ? 'alta' : v.score >= 40 ? 'media' : 'baja';
+    const filt = filtroActivo;
+    const sinAplicar = v.estado === 'sin_aplicar' || !v.estado;
+
+    let mostrar = true;
+    if (filt === 'alta'  && match !== 'alta') mostrar = false;
+    if (filt === 'media' && match !== 'media') mostrar = false;
+    if (filt === 'sin_aplicar' && !sinAplicar) mostrar = false;
+    if (filt === 'aplicado'   && v.estado !== 'aplicado')   mostrar = false;
+    if (filt === 'entrevista' && v.estado !== 'entrevista') mostrar = false;
+    if (fuenteActiva && v.fuente !== fuenteActiva) mostrar = false;
+    if (busquedaActiva) {
+      const txt = (v.titulo + v.empresa + v.desc).toLowerCase();
+      if (!txt.includes(busquedaActiva.toLowerCase())) mostrar = false;
+    }
+
+    if (!mostrar) return;
+    visibles++;
+
+    const m = match === 'alta'
+      ? { bg: '#EAF3DE', color: '#3B6D11' }
+      : match === 'media'
+        ? { bg: '#FAEEDA', color: '#854F0B' }
+        : { bg: '#FCEBEB', color: '#A32D2D' };
+
+    const estadoOpts = ['sin_aplicar','aplicado','entrevista','rechazado','descartado']
+      .map(e => `<option value="${e}" ${v.estado===e?'selected':''}>${e.replace('_',' ')}</option>`)
+      .join('');
+
+    const card = document.createElement('div');
+    card.className = 'job-card';
+    card.id = `card-${i}`;
+    card.innerHTML = `
+      <div class="score-badge" style="background:${m.bg};color:${m.color}">${v.score}%</div>
+      <div class="job-body" onclick="toggleExpand(${i})">
+        <div class="job-title">${v.titulo}</div>
+        <div class="job-company">${v.empresa || '—'}</div>
+        <div class="job-tags">
+          <span class="tag source" style="background:${v.color}22;color:${v.color}">${v.fuente}</span>
+          <span class="tag">${v.fecha}</span>
+        </div>
+        <div class="job-desc">${v.desc || 'Sin descripción disponible.'}</div>
+      </div>
+      <div class="job-actions">
+        <select class="estado-select" onchange="cambiarEstado(${i}, this.value)">${estadoOpts}</select>
+        <a class="btn-ver" href="${v.link}" target="_blank" onclick="event.stopPropagation()">Ver vacante ↗</a>
+        <input class="nota-input" type="text" placeholder="Notas…" value="${v.notas||''}"
+          oninput="cambiarNota(${i}, this.value)" onclick="event.stopPropagation()">
+      </div>`;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('emptyMsg').style.display = visibles === 0 ? 'block' : 'none';
+  document.getElementById('secMeta').textContent =
+    `${visibles} vacante${visibles!==1?'s':''} · ordenadas por compatibilidad`;
+  actualizarStats();
+}
+
+function toggleExpand(i) {
+  document.getElementById(`card-${i}`).classList.toggle('expanded');
+}
+
+function cambiarEstado(i, val) {
+  VACANTES[i].estado = val;
+  actualizarStats();
+}
+
+function cambiarNota(i, val) {
+  VACANTES[i].notas = val;
+}
+
+function guardarEstados() {
+  const map = {};
+  VACANTES.forEach(v => { map[v.titulo + v.empresa] = { estado: v.estado, notas: v.notas }; });
+  localStorage.setItem('poncho_estados', JSON.stringify(map));
+  mostrarToast('✓ Estados guardados');
+}
+
+function actualizarStats() {
+  document.getElementById('statAplicadas').textContent =
+    VACANTES.filter(v => v.estado === 'aplicado').length;
+  document.getElementById('statSeguimiento').textContent =
+    VACANTES.filter(v => v.estado === 'entrevista').length;
+}
+
+function filtrar(el, tipo) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  filtroActivo = tipo;
+  fuenteActiva = null;
+  render();
+}
+
+function filtrarFuente(el, fuente) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  fuenteActiva = fuente;
+  filtroActivo = 'todas';
+  render();
+}
+
+function buscar(q) {
+  busquedaActiva = q;
+  render();
+}
+
+function exportarCSV() {
+  const cols = ['titulo','empresa','fuente','score','fecha','estado','notas','link'];
+  const rows = [cols.join(',')];
+  VACANTES.forEach(v => {
+    rows.push(cols.map(c => `"${String(v[c]||'').replace(/"/g,'""')}"`).join(','));
+  });
+  const blob = new Blob([rows.join('\n')], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `vacantes_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  mostrarToast('✓ CSV descargado');
+}
+
+function mostrarToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+render();
+</script>
+</body>
+</html>

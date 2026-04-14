@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Poncho Job Hunter",
+  "version": "4.1",
+  "description": "Guarda vacantes de OCC, Indeed y Computrabajo directo en tu panel.",
+  "permissions": ["storage", "activeTab", "scripting"],
+  "host_permissions": [
+    "https://www.occ.com.mx/*",
+    "https://mx.indeed.com/*",
+    "https://www.computrabajo.com.mx/*",
+    "https://www.linkedin.com/*",
+    "https://api.groq.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.occ.com.mx/*",
+        "https://mx.indeed.com/*",
+        "https://www.computrabajo.com.mx/*",
+        "https://www.linkedin.com/jobs/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Poncho Job Hunter"
+  },
+  "web_accessible_resources": [{
+    "resources": ["panel.html", "panel.js", "panel.css", "icon.png", "1000060306.jpg"],
+    "matches": ["<all_urls>"]
+  }],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; style-src 'self'; img-src 'self' data:; connect-src https://api.groq.com"
+  },
+  "icons": {
+    "48": "icon.png",
+    "128": "icon.png"
+  }
+}
